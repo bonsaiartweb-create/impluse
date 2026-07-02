@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IM+ — Furniture Atelier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0a09;
+  --bg-alt:#141210;
+  --surface:#1b1713;
+  --surface-hi:#242019;
+  --line:#332c23;
+  --line-soft:#2a241d;
+  --text:#ede6d9;
+  --text-dim:#a89c8a;
+  --text-faint:#6f6558;
+  --gold:#c6a15b;
+  --gold-hi:#e6c98a;
+  --clay:#a8532b;
+  --clay-hi:#c76a3e;
+  --shadow: 0 30px 60px -20px rgba(0,0,0,.6);
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --s1:8px; --s2:16px; --s3:24px; --s4:40px; --s5:64px; --s6:96px; --s7:140px;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 900px 500px at 15% -5%, rgba(198,161,91,.10), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 10%, rgba(168,83,43,.08), transparent 60%);
+}
+::selection{ background:var(--gold); color:#151210; }
+
+h1,h2,h3,h4{ font-family:'Fraunces', serif; font-weight:500; letter-spacing:-.01em; color:var(--text); }
+a{ color:inherit; text-decoration:none; }
+img,svg{ display:block; max-width:100%; }
+button{ font-family:inherit; cursor:pointer; }
+
+.eyebrow{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:.72rem;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--gold);
+  display:flex; align-items:center; gap:10px;
+}
+.eyebrow::before{ content:''; width:22px; height:1px; background:var(--gold); display:inline-block; }
+
+.wrap{ max-width:1280px; margin:0 auto; padding:0 var(--s4); }
+@media(max-width:640px){ .wrap{ padding:0 var(--s3);} }
+
+section{ position:relative; }
+
+/* ---------- PRELOADER ---------- */
+html.is-loading{ overflow:hidden; height:100%; }
+#preloader{
+  position:fixed; inset:0; z-index:999;
+  background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  transition:opacity .9s var(--ease), visibility .9s var(--ease);
+}
+#preloader.done{ opacity:0; visibility:hidden; pointer-events:none; }
+.preloader-inner{ display:flex; flex-direction:column; align-items:center; gap:22px; }
+.preloader-mark{
+  font-family:'Fraunces',serif; font-style:italic; font-weight:400;
+  font-size:1.6rem; letter-spacing:.04em; color:var(--gold-hi);
+}
+.preloader-bar{
+  width:220px; height:1px; background:var(--line);
+  position:relative; overflow:hidden;
+}
+.preloader-fill{
+  position:absolute; left:0; top:0; height:100%; width:0%;
+  background:var(--gold); transition:width .25s linear;
+}
+.preloader-pct{
+  font-family:'IBM Plex Mono',monospace; font-size:.7rem; letter-spacing:.15em;
+  color:var(--text-faint);
+}
+@media (prefers-reduced-motion: reduce){
+  #preloader{ transition:opacity .01ms linear; }
+}
+
+/* ---------- grain texture motif (recurring signature line pattern) ---------- */
+.grain-lines{
+  position:absolute; inset:0; pointer-events:none; opacity:.5;
+}
+
+/* ---------- NAV ---------- */
+header{
+  position:fixed; top:0; left:0; right:0; z-index:200;
+  padding:26px 0;
+  transition:background .4s var(--ease), padding .4s var(--ease), border-color .4s var(--ease);
+  border-bottom:1px solid transparent;
+}
+header.scrolled{
+  padding:16px 0;
+  background:rgba(11,10,9,.86);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft);
+}
+nav.wrap{ display:flex; align-items:center; justify-content:space-between; }
+.logo{ font-family:'Fraunces',serif; font-size:1.5rem; letter-spacing:.04em; font-weight:500; display:flex; align-items:baseline; gap:8px;}
+.logo span{ color:var(--gold); font-style:italic; font-size:.9rem; font-family:'Fraunces',serif; font-weight:400; letter-spacing:0;}
+.nav-links{ display:flex; gap:var(--s4); align-items:center; }
+.nav-links a{ font-size:.88rem; color:var(--text-dim); transition:color .25s var(--ease); position:relative; }
+.nav-links a:hover{ color:var(--text); }
+.nav-cta{
+  font-size:.82rem; padding:11px 22px; border:1px solid var(--gold);
+  color:var(--gold); border-radius:2px; letter-spacing:.03em;
+  transition:all .3s var(--ease);
+}
+.nav-cta:hover{ background:var(--gold); color:#181410; }
+.menu-btn{ display:none; flex-direction:column; gap:5px; background:none; border:none; }
+.menu-btn span{ width:22px; height:1.5px; background:var(--text); }
+@media(max-width:860px){
+  .nav-links{ display:none; }
+  .menu-btn{ display:flex; }
+}
+
+/* ---------- HERO ---------- */
+.hero-wrap{
+  display:grid; grid-template-columns:1.05fr .95fr; gap:var(--s5); align-items:center;
+}
+.hero-copy h1{
+  font-size:clamp(2.6rem, 5.4vw, 4.6rem);
+  line-height:1.04;
+  margin:20px 0 26px;
+}
+.hero-copy h1 em{ color:var(--gold); font-style:italic; }
+.hero-copy p.lead{
+  color:var(--text-dim); max-width:460px; font-size:1.05rem; margin-bottom:36px;
+}
+.btn-row{ display:flex; gap:18px; flex-wrap:wrap; }
+.btn{
+  padding:15px 28px; border-radius:2px; font-size:.88rem; letter-spacing:.03em;
+  display:inline-flex; align-items:center; gap:10px; transition:all .3s var(--ease);
+  border:1px solid transparent;
+}
+.btn-solid{ background:var(--gold); color:#181410; }
+.btn-solid:hover{ background:var(--gold-hi); transform:translateY(-2px); box-shadow:0 14px 30px -10px rgba(198,161,91,.5); }
+.btn-outline{ border-color:var(--line); color:var(--text); }
+.btn-outline:hover{ border-color:var(--gold); color:var(--gold); transform:translateY(-2px); }
+
+.hero-art{ position:relative; perspective:1200px; max-width:480px; margin:0 auto; }
+.tilt-box{
+  transform-style:preserve-3d; transition:transform .25s var(--ease);
+  background:linear-gradient(155deg, var(--surface-hi), var(--bg-alt));
+  border:1px solid var(--line-soft); border-radius:6px;
+  padding:var(--s5) var(--s4);
+  box-shadow:var(--shadow);
+  aspect-ratio:4/3.1; display:flex; align-items:center; justify-content:center;
+}
+.hero-art svg{ width:100%; height:100%; max-width:340px; color:var(--gold); }
+.hero-price-tag{
+  position:absolute; bottom:-18px; left:-18px;
+  background:var(--bg); border:1px solid var(--gold);
+  padding:14px 20px; border-radius:2px; box-shadow:var(--shadow);
+}
+.hero-price-tag .pname{ font-size:.78rem; color:var(--text-dim); font-family:'IBM Plex Mono',monospace;}
+.hero-price-tag .pval{ font-family:'Fraunces',serif; font-size:1.3rem; color:var(--gold-hi); }
+
+/* ---------- MARQUEE ---------- */
+.marquee{
+  border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft);
+  padding:22px 0; overflow:hidden; white-space:nowrap; margin-top:var(--s5);
+}
+.marquee-track{ display:inline-flex; gap:48px; animation:scroll-left 32s linear infinite; }
+.marquee-track span{
+  font-family:'IBM Plex Mono',monospace; font-size:.82rem; letter-spacing:.15em;
+  color:var(--text-faint); text-transform:uppercase;
+}
+.marquee-track span.dot{ color:var(--gold); }
+@keyframes scroll-left{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+/* ---------- SECTION HEAD ---------- */
+.sec-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:var(--s3); margin-bottom:var(--s5); flex-wrap:wrap;}
+.sec-head h2{ font-size:clamp(2rem,3.6vw,2.9rem); margin-top:14px; }
+.sec-head p{ color:var(--text-dim); max-width:380px; font-size:.95rem; }
+
+section.pad{ padding:var(--s7) 0; }
+@media(max-width:640px){ section.pad{ padding:var(--s6) 0; } }
+
+/* ---------- COLLECTIONS ---------- */
+.collections-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); }
+.coll-card{
+  background:var(--bg-alt); padding:var(--s4) var(--s3); min-height:280px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  transition:background .35s var(--ease), transform .35s var(--ease);
+  cursor:pointer;
+}
+.coll-card:hover{ background:var(--surface); transform:translateY(-6px); }
+.coll-card svg{ width:56px; height:56px; color:var(--text-faint); transition:color .35s var(--ease); }
+.coll-card:hover svg{ color:var(--gold); }
+.coll-card h3{ font-size:1.15rem; margin-top:var(--s3); }
+.coll-card .count{ font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--text-faint); margin-top:6px; }
+@media(max-width:960px){ .collections-grid{ grid-template-columns:repeat(2,1fr); } }
+@media(max-width:640px){ .collections-grid{ grid-template-columns:1fr; } }
+
+/* ---------- FEATURED ---------- */
+.feat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s3); }
+.feat-card{
+  background:linear-gradient(165deg, var(--surface), var(--bg-alt));
+  border:1px solid var(--line-soft); border-radius:6px; overflow:hidden;
+  padding:var(--s3); perspective:900px;
+}
+.feat-art{
+  height:200px; display:flex; align-items:center; justify-content:center;
+  border-radius:4px; margin-bottom:var(--s3);
+  background:radial-gradient(ellipse at 50% 30%, rgba(198,161,91,.14), transparent 70%);
+  transform-style:preserve-3d; transition:transform .3s var(--ease);
+}
+.feat-card{ cursor:pointer; transition:border-color .3s var(--ease); }
+.feat-card:hover{ border-color:var(--gold); }
+.feat-card:hover .feat-art{ transform:rotateY(-8deg) rotateX(4deg) scale(1.03); }
+.feat-art svg{ width:70%; height:70%; color:var(--gold-hi); }
+.feat-meta{ display:flex; justify-content:space-between; align-items:flex-start; gap:var(--s2); }
+.feat-name{ font-size:1.15rem; margin-bottom:4px; }
+.feat-tag{ font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--text-faint); text-transform:uppercase; letter-spacing:.08em;}
+.feat-price{ font-family:'Fraunces',serif; color:var(--gold-hi); font-size:1.05rem; white-space:nowrap; }
+.feat-actions{ margin-top:var(--s3); display:flex; gap:10px; }
+.feat-add{
+  flex:1; text-align:center; padding:10px; font-size:.78rem; letter-spacing:.03em;
+  border:1px solid var(--line); border-radius:2px; color:var(--text-dim);
+  transition:all .25s var(--ease);
+}
+.feat-add:hover{ border-color:var(--gold); color:var(--gold); }
+.feat-buy{
+  flex:1; text-align:center; padding:10px; font-size:.78rem; letter-spacing:.03em;
+  border:1px solid var(--gold); border-radius:2px; color:#181410; background:var(--gold);
+  transition:all .25s var(--ease);
+}
+.feat-buy:hover{ background:var(--gold-hi); border-color:var(--gold-hi); }
+@media(max-width:960px){ .feat-grid{ grid-template-columns:repeat(2,1fr);} }
+@media(max-width:640px){ .feat-grid{ grid-template-columns:1fr;} }
+
+/* ---------- VISUALIZER (signature section) ---------- */
+.studio{ background:var(--bg-alt); border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); }
+.studio-layout{ display:grid; grid-template-columns:280px 1fr; gap:var(--s4); align-items:flex-start; }
+@media(max-width:900px){ .studio-layout{ grid-template-columns:1fr; } }
+
+.toolbar{
+  background:var(--surface); border:1px solid var(--line-soft); border-radius:6px;
+  padding:var(--s3); position:sticky; top:110px;
+}
+.toolbar h4{ font-size:.85rem; text-transform:uppercase; letter-spacing:.1em; color:var(--text-dim); margin-bottom:var(--s2); font-family:'IBM Plex Mono',monospace; font-weight:500;}
+.tool-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:var(--s4); }
+.tool-item{
+  background:var(--bg-alt); border:1px solid var(--line-soft); border-radius:4px;
+  padding:10px 6px 8px; display:flex; flex-direction:column; align-items:center; gap:6px;
+  transition:all .25s var(--ease);
+}
+.tool-item:hover{ border-color:var(--gold); background:var(--surface-hi); transform:translateY(-2px); }
+.tool-item svg{ width:30px; height:24px; color:var(--gold); }
+.tool-item span{ font-size:.62rem; color:var(--text-dim); text-align:center; letter-spacing:.02em; }
+
+.toolbar .divider{ height:1px; background:var(--line-soft); margin:var(--s3) 0; }
+.stack{ display:flex; flex-direction:column; gap:10px; }
+.file-btn, .ghost-btn{
+  width:100%; padding:11px; font-size:.78rem; border-radius:3px; text-align:center;
+  letter-spacing:.02em; transition:all .25s var(--ease);
+}
+.file-btn{ background:var(--gold); color:#181410; border:1px solid var(--gold); }
+.file-btn:hover{ background:var(--gold-hi); }
+.ghost-btn{ background:transparent; border:1px solid var(--line); color:var(--text-dim); }
+.ghost-btn:hover{ border-color:var(--clay-hi); color:var(--clay-hi); }
+
+.canvas-wrap{ display:flex; flex-direction:column; gap:var(--s2); }
+.room-canvas{
+  position:relative; width:100%; aspect-ratio:16/10; border-radius:6px;
+  border:1px solid var(--line-soft); overflow:hidden;
+  background:linear-gradient(155deg,var(--surface),var(--bg));
+  background-size:cover; background-position:center;
+  touch-action:none;
+}
+.room-empty{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:var(--s2); text-align:center; padding:var(--s3);
+}
+.room-empty svg{ width:44px; height:44px; color:var(--text-faint); }
+.room-empty p{ color:var(--text-dim); font-size:.92rem; max-width:280px; }
+.room-empty .btn-row{ margin-top:6px; justify-content:center; }
+.room-empty.hidden{ display:none; }
+
+.placed-item{
+  position:absolute; top:0; left:0; width:120px; height:90px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:grab; touch-action:none; user-select:none;
+}
+.placed-item:active{ cursor:grabbing; }
+.placed-item svg{ width:100%; height:100%; color:var(--gold-hi); filter:drop-shadow(0 8px 14px rgba(0,0,0,.5)); pointer-events:none; }
+.placed-item img{ width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 8px 14px rgba(0,0,0,.5)); pointer-events:none; }
+.placed-item .outline{
+  position:absolute; inset:-6px; border:1px dashed transparent; border-radius:4px; pointer-events:none;
+}
+.placed-item.selected .outline{ border-color:var(--gold); }
+.handle{
+  position:absolute; width:22px; height:22px; border-radius:50%;
+  background:var(--gold); border:2px solid var(--bg); display:none;
+  align-items:center; justify-content:center; color:#181410; font-size:11px;
+}
+.placed-item.selected .handle{ display:flex; }
+.handle.rotate{ top:-30px; left:50%; transform:translateX(-50%); cursor:grab; }
+.handle.resize{ bottom:-8px; right:-8px; cursor:nwse-resize; }
+.handle.del{ top:-8px; right:-8px; background:var(--clay); cursor:pointer; }
+
+.canvas-caption{ font-size:.8rem; color:var(--text-faint); text-align:center; }
+.canvas-caption strong{ color:var(--text-dim); font-weight:500; }
+input[type=file]{ display:none; }
+
+/* ---------- ABOUT (3D TILT & NEW DESIGN) ---------- */
+.about-grid{ 
+  display:grid; 
+  grid-template-columns:.85fr 1.15fr; 
+  gap:var(--s5); 
+  align-items:center; 
+}
+@media(max-width:900px){ .about-grid{ grid-template-columns:1fr; } }
+
+.about-visual{
+  aspect-ratio:4/4.1; 
+  border-radius:12px; 
+  position:relative; 
+  overflow:hidden;
+  background:var(--bg-alt); 
+  border: 1px solid var(--line-soft);
+  display:flex; 
+  align-items:center; 
+  justify-content:center;
+  
+  /* Կարևոր է 3D խորության աշխատանքի համար */
+  perspective: 1000px; 
+}
+
+/* Կենտրոնական քարտը (Glassmorphism + 3D) */
+.about-visual .about-stat-card {
+  position: relative;
+  z-index: 5;
+  width: 250px;
+  background: rgba(27, 23, 19, 0.85); 
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(198, 161, 91, 0.15); 
+  border-radius: 12px;
+  padding: 35px 24px; 
+  text-align: center;
+  box-shadow: var(--shadow);
+  
+  /* JS-ի անիմացիայի սահունության համար */
+  transform-style: preserve-3d;
+  transition: transform 0.15s var(--ease); 
+  will-change: transform;
+}
+
+.about-stat-card .num{ 
+  font-family:'Fraunces',serif; 
+  font-size: 3.5rem; 
+  color:var(--text); 
+  line-height: 1; 
+}
+
+.about-stat-card .label{
+  font-family:'IBM Plex Mono',monospace; 
+  font-size:.72rem; 
+  letter-spacing:.15em; 
+  text-transform:uppercase;
+  color:var(--text-dim); 
+  margin: 8px 0 0;
+}
+
+.about-stat-card .card-divider {
+  height: 1px;
+  background: var(--line-soft);
+  margin: 20px auto;
+  width: 100%;
+}
+
+.about-stat-card .sub{ 
+  font-size:.85rem; 
+  color:var(--text-dim); 
+}
+
+/* Պառկած 3D օղակներ */
+.about-art-rings {
+  position: absolute;
+  bottom: -10px;
+  width: 160%;
+  height: 200px;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.art-ring {
+  position: absolute;
+  border: 1px solid rgba(198, 161, 91, 0.05);
+  border-radius: 50%;
+  transform: rotateX(74deg); 
+}
+.art-ring:nth-child(1) { width: 320px; height: 320px; }
+.art-ring:nth-child(2) { width: 490px; height: 490px; }
+
+/* Կահույքի գծագրերը հետևում */
+.about-art-glyphs {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.bg-glyph {
+  position: absolute;
+  color: var(--gold);
+  opacity: 0.12; 
+}
+.glyph-left {
+  top: 24%;
+  left: 12%;
+  width: 105px;
+  transform: rotate(-4deg);
+}
+.glyph-right {
+  bottom: 12%;
+  right: 6%;
+  width: 130px;
+  transform: rotate(6deg);
+}
+
+.about-quote{
+  font-family:'Fraunces',serif; 
+  font-style:italic; 
+  font-weight:400;
+  font-size:clamp(1.3rem,2.3vw,1.65rem); 
+  line-height:1.42; 
+  color:var(--text);
+  margin:16px 0 22px; 
+  max-width:600px;
+}
+.about-grid p.about-desc{ color:var(--text-dim); margin-bottom:0; max-width:560px; }
+
+.feature-grid{
+  display:grid; 
+  grid-template-columns:1fr 1fr; 
+  gap:28px 40px;
+  margin-top:var(--s4); 
+  padding-top:var(--s4); 
+  border-top:1px solid var(--line-soft);
+}
+.feature-block h4{ font-size:.98rem; color:var(--text); margin-bottom:8px; font-weight:600; }
+.feature-block p{ font-size:.86rem; color:var(--text-dim); margin:0; max-width:280px; }
+
+@media(max-width:560px){ 
+  .feature-grid{ grid-template-columns:1fr; } 
+  .about-visual { aspect-ratio: 4/4.5; }
+}
+
+/* ---------- PRODUCT PAGE ---------- */
+.product-layout{ display:grid; grid-template-columns:.9fr 1.1fr; gap:var(--s5); align-items:center; }
+@media(max-width:900px){ .product-layout{ grid-template-columns:1fr; } }
+.product-art{
+  aspect-ratio:4/3.3; border-radius:6px; display:flex; align-items:center; justify-content:center;
+  padding:var(--s5); background:linear-gradient(165deg, var(--surface), var(--bg-alt));
+  border:1px solid var(--line-soft);
+}
+.product-art svg{ width:72%; height:72%; color:var(--gold-hi); }
+.product-price{ font-family:'Fraunces',serif; font-size:1.9rem; color:var(--gold-hi); margin:14px 0 20px; }
+.product-desc{ color:var(--text-dim); max-width:520px; margin-bottom:var(--s4); }
+.product-confirm{
+  margin-top:var(--s3); padding:16px 18px; border:1px solid var(--gold); border-radius:4px;
+  background:rgba(198,161,91,.08);
+}
+.product-confirm p{ margin:0; font-size:.9rem; color:var(--text); }
+.product-confirm .product-confirm-contact{ margin-top:8px; color:var(--text-dim); font-size:.85rem; }
+.product-confirm .product-confirm-contact a{ color:var(--gold); }
+
+/* ---------- FOOTER ---------- */
+footer{ background:var(--bg-alt); border-top:1px solid var(--line-soft); padding:var(--s6) 0 var(--s3); }
+.footer-top{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:var(--s4); padding-bottom:var(--s5); }
+@media(max-width:900px){ .footer-top{ grid-template-columns:1fr 1fr; } }
+.footer-top h4{ font-size:.78rem; text-transform:uppercase; letter-spacing:.1em; color:var(--text-dim); margin-bottom:var(--s2); font-family:'IBM Plex Mono',monospace; font-weight:500;}
+.footer-top a, .footer-top p{ display:block; color:var(--text-faint); font-size:.88rem; margin-bottom:10px; }
+.footer-top a:hover{ color:var(--gold); }
+.newsletter{ display:flex; margin-top:var(--s2); border:1px solid var(--line); border-radius:2px; overflow:hidden; max-width:340px; }
+.newsletter input{ flex:1; background:transparent; border:none; padding:12px; color:var(--text); font-size:.85rem; }
+.newsletter input:focus{ outline:none; }
+.newsletter button{ background:var(--gold); color:#181410; border:none; padding:0 18px; font-size:.8rem; }
+.footer-bottom{ display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--line-soft); padding-top:var(--s3); flex-wrap:wrap; gap:10px;}
+.footer-bottom span{ font-size:.76rem; color:var(--text-faint); }
+.social-row{ display:flex; gap:16px; }
+.social-row a{ font-size:.76rem; color:var(--text-dim); }
+.social-row a:hover{ color:var(--gold); }
+
+/* ---------- DEPTH-SCROLL ZOOM TUNNEL ---------- */
+.zoom-tunnel{ position:relative; }
+.scene{ position:relative; height:230vh; }
+.scene-sticky{
+  position:sticky; top:0; height:100vh; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.scene-backdrop{ position:absolute; inset:0; z-index:0; overflow:hidden; }
+.depth-rings{
+  position:absolute; inset:-20%; opacity:.35;
+  background-image:
+    repeating-radial-gradient(circle at 50% 50%, rgba(198,161,91,.16) 0, rgba(198,161,91,.16) 1px, transparent 1px, transparent 64px);
+  will-change:transform, opacity;
+}
+.scene-content{
+  position:relative; z-index:1; width:100%;
+  will-change:transform, opacity, filter;
+  transform-origin:50% 50%;
+}
+.scene-1 .scene-sticky{ background:var(--bg); z-index:10; }
+.scene-2{ margin-top:-42vh; }
+.scene-2 .scene-sticky{ background:var(--bg-alt); z-index:20; }
+.scene-3{ margin-top:-42vh; }
+.scene-3 .scene-sticky{ background:var(--bg); z-index:30; }
+
+.scroll-hint{
+  position:absolute; left:50%; bottom:26px; transform:translateX(-50%);
+  font-family:'IBM Plex Mono',monospace; font-size:.7rem; letter-spacing:.15em;
+  color:var(--text-faint); text-transform:uppercase; display:flex; align-items:center; gap:8px;
+  animation:hintBob 2.2s ease-in-out infinite;
+}
+.scroll-hint span{ color:var(--gold); }
+@keyframes hintBob{ 0%,100%{ transform:translate(-50%,0); } 50%{ transform:translate(-50%,6px); } }
+
+@media(max-width:900px){
+  .scene{ height:190vh; }
+  .scene-2, .scene-3{ margin-top:-30vh; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .scene{ height:auto !important; margin-top:0 !important; }
+  .scene-sticky{
+    position:relative !important; top:auto !important; height:auto !important; overflow:visible !important;
+    padding:var(--s7) 0; background:transparent !important;
+  }
+  .scene-content{ opacity:1 !important; transform:none !important; filter:none !important; }
+  .scene-backdrop, .scroll-hint{ display:none !important; }
+}
+
+/* ---------- reveal ---------- */
+.reveal{ opacity:0; transform:translateY(24px); transition:opacity .8s var(--ease), transform .8s var(--ease); }
+.reveal.in{ opacity:1; transform:none; }
+
+a:focus-visible, button:focus-visible, input:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  html{ scroll-behavior:auto; }
+}
+</style>
+</head>
+<body>
+
+<div id="preloader">
+  <div class="preloader-inner">
+    <span class="preloader-mark">IM+ FURNITURE ATELIER</span>
+    <div class="preloader-bar"><div class="preloader-fill" id="preloaderFill"></div></div>
+    <span class="preloader-pct" id="preloaderPct">0%</span>
+  </div>
+</div>
+
+
+<header id="siteHeader">
+  <nav class="wrap">
+    <a href="#top" class="logo">IM<span>+</span></a>
+    <div class="nav-links">
+      <a href="#collections">Collections</a>
+      <a href="#studio">Design Your Room</a>
+      <a href="#about">About</a>
+      <a href="#contact">Visit</a>
+    </div>
+    <a href="#contact" class="nav-cta">Book a Visit</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+
+<main id="top">
+
+  <div class="zoom-tunnel">
+  <!-- ================= HERO ================= -->
+  <section class="scene scene-1" id="hero-scene">
+   <div class="scene-sticky">
+    <div class="scene-backdrop"><div class="depth-rings"></div></div>
+    <div class="scene-content" data-scene="hero">
+    <div class="wrap hero-wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">ATELIER FURNITURE — YEREVAN, EST. 2011</p>
+        <h1>Furniture with<br>a story in <em>every grain.</em></h1>
+        <p class="lead">Solid oak and walnut, brass hardware, and fabrics chosen to age well. Each piece is built by hand in our Yerevan workshop — then placed in your room before it ever leaves ours.</p>
+        <div class="btn-row">
+          <a href="#collections" class="btn btn-solid">Explore the Collection</a>
+          <a href="#studio" class="btn btn-outline">Design Your Room →</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="tilt-box" id="heroTilt">
+          <svg viewBox="0 0 200 150" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 55 L22 125 Q22 133 30 133 L36 133 L36 55 Z" fill="url(#bedGrad)" fill-opacity="0.22"/>
+            <path d="M22 55 Q22 40 37 40 L45 40 Q50 40 50 45 L50 55" />
+            <path d="M36 78 L178 78 Q186 78 186 86 L186 118 L36 118 Z" fill="url(#bedGrad)" fill-opacity="0.16"/>
+            <path d="M50 78 L50 62 Q50 55 57 55 L92 55 Q99 55 99 62 L99 78" fill="url(#bedGrad)" fill-opacity="0.3"/>
+            <path d="M104 78 L104 62 Q104 55 111 55 L146 55 Q153 55 153 62 L153 78" fill="url(#bedGrad)" fill-opacity="0.3"/>
+            <path d="M36 118 L30 133 M186 118 L180 133 M46 118 L46 133 M170 118 L170 133"/>
+            <defs>
+              <linearGradient id="bedGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e6c98a"/>
+                <stop offset="1" stop-color="#a8532b"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="hero-price-tag">
+          <div class="pname">Solstice Bed Frame</div>
+          <div class="pval">512,000 ֏</div>
+        </div>
+      </div>
+    </div>
+    <div class="marquee">
+      <div class="marquee-track" id="marqueeTrack">
+        <span>WALNUT <span class="dot">·</span></span>
+        <span>BOUCLÉ <span class="dot">·</span></span>
+        <span>BRASS HARDWARE <span class="dot">·</span></span>
+        <span>FULL-GRAIN LEATHER <span class="dot">·</span></span>
+        <span>SOLID OAK <span class="dot">·</span></span>
+        <span>HAND-RUBBED FINISH <span class="dot">·</span></span>
+        <span>WALNUT <span class="dot">·</span></span>
+        <span>BOUCLÉ <span class="dot">·</span></span>
+        <span>BRASS HARDWARE <span class="dot">·</span></span>
+        <span>FULL-GRAIN LEATHER <span class="dot">·</span></span>
+        <span>SOLID OAK <span class="dot">·</span></span>
+        <span>HAND-RUBBED FINISH <span class="dot">·</span></span>
+      </div>
+    </div>
+    <div class="scroll-hint">Scroll to dive in <span>↓</span></div>
+    </div>
+   </div>
+  </section>
+
+  <!-- ================= COLLECTIONS ================= -->
+  <section class="scene scene-2" id="collections">
+   <div class="scene-sticky">
+    <div class="scene-backdrop"><div class="depth-rings"></div></div>
+    <div class="scene-content" data-scene="collections">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow">BY CATEGORY</p>
+          <h2>The Collections</h2>
+        </div>
+        <p>Five departments, one standard: hand-finished frames and joinery meant to outlast trend cycles.</p>
+      </div>
+      <div class="collections-grid" id="collectionsGrid">
+        <a class="coll-card" href="#/collection/seating" data-category="seating" data-glyph="sofa">
+          <svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40 L10 55 Q10 60 15 60 L20 60 L20 40 M80 40 L80 55 L85 55 Q90 55 90 50 L90 40"/><path d="M10 40 Q10 22 25 22 L75 22 Q90 22 90 40 L90 45 L10 45 Z"/><path d="M15 45 L15 60 M85 40 L85 55"/></svg>
+          <div><h3>Seating</h3><span class="count" data-count-for="seating">18 pieces</span></div>
+        </a>
+        <a class="coll-card" href="#/collection/tables" data-category="tables" data-glyph="table">
+          <svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="20" width="80" height="8" rx="2"/><path d="M20 28 L15 58 M80 28 L85 58 M35 28 L32 58 M65 28 L68 58"/></svg>
+          <div><h3>Tables</h3><span class="count" data-count-for="tables">24 pieces</span></div>
+        </a>
+        <a class="coll-card" href="#/collection/lighting" data-category="lighting" data-glyph="lamp">
+          <svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 5 L35 30 L65 30 Z"/><line x1="50" y1="30" x2="50" y2="60"/><ellipse cx="50" cy="63" rx="16" ry="4"/></svg>
+          <div><h3>Lighting</h3><span class="count" data-count-for="lighting">14 pieces</span></div>
+        </a>
+        <a class="coll-card" href="#/collection/bedroom" data-category="bedroom" data-glyph="bed">
+          <svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="15" width="8" height="40" rx="2"/><rect x="20" y="35" width="68" height="20" rx="3"/><rect x="24" y="28" width="18" height="12" rx="3"/><rect x="46" y="28" width="18" height="12" rx="3"/></svg>
+          <div><h3>Bedroom</h3><span class="count" data-count-for="bedroom">16 pieces</span></div>
+        </a>
+        <a class="coll-card" href="#/collection/storage" data-category="storage" data-glyph="shelf">
+          <svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="8" width="60" height="55" rx="2"/><line x1="20" y1="27" x2="80" y2="27"/><line x1="20" y1="45" x2="80" y2="45"/><line x1="50" y1="8" x2="50" y2="63"/></svg>
+          <div><h3>Storage</h3><span class="count" data-count-for="storage">11 pieces</span></div>
+        </a>
+      </div>
+    </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- ================= FEATURED ================= -->
+  <section class="scene scene-3" id="featured">
+   <div class="scene-sticky">
+    <div class="scene-backdrop"><div class="depth-rings"></div></div>
+    <div class="scene-content" data-scene="featured">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow">CURRENT FAVORITES</p>
+          <h2>Featured Pieces</h2>
+        </div>
+        <p>See something you like? Send it straight into the room planner and check the fit before you buy.</p>
+      </div>
+
+      <div class="feat-grid" id="featGrid">
+        <!-- cards injected by JS from PRODUCTS -->
+      </div>
+    </div>
+    </div>
+   </div>
+  </section>
+  </div><!-- /.zoom-tunnel -->
+
+  <!-- ================= CATEGORY PAGE (shown only for a selected collection) ================= -->
+  <section class="pad" id="categoryPage" hidden>
+    <div class="wrap">
+      <a href="#collections" class="btn btn-outline" id="categoryBack" style="margin-bottom:var(--s4); display:inline-flex;">← All Collections</a>
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow" id="categoryEyebrow">COLLECTION</p>
+          <h2 id="categoryTitle">Category</h2>
+        </div>
+        <p id="categoryDesc"></p>
+      </div>
+      <div class="feat-grid" id="categoryGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= PRODUCT PAGE (single item, buyable) ================= -->
+  <section class="pad" id="productPage" hidden>
+    <div class="wrap">
+      <a href="#collections" class="btn btn-outline" id="productBack" style="margin-bottom:var(--s4); display:inline-flex;">← Back to Collection</a>
+      <div class="product-layout">
+        <div class="product-art" id="productArt"></div>
+        <div class="product-info">
+          <p class="eyebrow" id="productTag">MATERIAL</p>
+          <h2 id="productName">Product name</h2>
+          <p class="product-price" id="productPrice">0,000 ֏</p>
+          <p class="product-desc" id="productDesc"></p>
+          <div class="btn-row" id="productActions">
+            <button class="btn btn-solid" id="productBuyBtn">Buy Now</button>
+            <button class="btn btn-outline" id="productAddBtn">Add to Room →</button>
+          </div>
+          <div class="product-confirm" id="productConfirm" hidden>
+            <p>✓ Reserved — our concierge team will call you within the day to confirm delivery and payment.</p>
+            <p class="product-confirm-contact">Prefer to talk now? <a href="tel:+37410555214">+374 10 555 214</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DESIGN YOUR ROOM (SIGNATURE) ================= -->
+  <section class="pad studio" id="studio">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="eyebrow">THE PLANNER</p>
+          <h2>Design Your Room</h2>
+        </div>
+        <p>Upload a photo of your space — or shoot one now — then place pieces from our collection to see how they actually sit in your light, your walls, your life.</p>
+      </div>
+
+      <div class="studio-layout reveal">
+        <aside class="toolbar">
+          <h4>Add a piece</h4>
+          <div class="tool-grid" id="toolGrid"></div>
+
+          <div class="divider"></div>
+          <h4>Your room photo</h4>
+          <div class="stack">
+            <label class="file-btn" for="uploadPhoto">Upload a Photo</label>
+            <input type="file" id="uploadPhoto" accept="image/*">
+            <label class="file-btn" for="takePhoto" style="background:transparent;border:1px solid var(--gold);color:var(--gold);">Take a Photo</label>
+            <input type="file" id="takePhoto" accept="image/*" capture="environment">
+          </div>
+
+          <div class="divider"></div>
+          <h4>Custom item</h4>
+          <div class="stack">
+            <label class="ghost-btn" for="uploadItem">Upload Your Own Furniture</label>
+            <input type="file" id="uploadItem" accept="image/*">
+            <button class="ghost-btn" id="resetRoom">Clear Room</button>
+          </div>
+        </aside>
+
+        <div class="canvas-wrap">
+          <div class="room-canvas" id="roomCanvas">
+            <div class="room-empty" id="roomEmpty">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3"/><path d="M6 32 L18 22 L27 30 L34 24 L42 32"/></svg>
+              <p>No photo yet. Upload a picture of your room, or take one now, to start placing furniture.</p>
+              <div class="btn-row">
+                <button class="btn btn-solid" id="emptyUploadBtn">Upload a Photo</button>
+                <button class="btn btn-outline" id="emptyTakeBtn">Take a Photo</button>
+              </div>
+            </div>
+          </div>
+          <p class="canvas-caption"><strong>Tip:</strong> click a piece to drop it in. Drag to move it, use the top handle to rotate, the corner handle to resize, and the small mark to remove it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+<section class="pad" id="about">
+  <div class="wrap about-grid">
+    
+    <!-- Ձախ հատված՝ Նոր դիզայնով (Rings + Furniture Glyphs + Card) -->
+    <div class="about-visual reveal">
+      
+      <!-- Հատակի էլիպսաձև օղակներ խորության համար -->
+      <div class="about-art-rings">
+        <div class="art-ring"></div>
+        <div class="art-ring"></div>
+      </div>
+
+      <!-- Կահույքի նուրբ գծագրեր քարտի հետևում (ձեր JS-ի SVG-ներն են) -->
+      <div class="about-art-glyphs">
+        <!-- Գրասենյակային աթոռ / Սովորական աթոռ ձախից -->
+        <div class="bg-glyph glyph-left">
+          <svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 40 L18 58 Q18 62 22 62 L26 62 L26 40 M74 40 L74 58 L78 58 Q82 58 82 54 L82 40"/><path d="M18 40 Q16 18 32 16 L68 16 Q84 18 82 40 L82 46 L18 46 Z"/><path d="M24 46 L24 62 M76 46 L76 58"/></svg>
+        </div>
+        <!-- Սեղան աջից ու ներքևից -->
+        <div class="bg-glyph glyph-right">
+          <svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="26" width="72" height="9" rx="2"/><path d="M22 35 L18 55 M78 35 L82 55 M40 35 L38 55 M60 35 L62 55"/></svg>
+        </div>
+      </div>
+
+      <!-- Կենտրոնական քարտը (Glassmorphism էֆեկտով) -->
+      <div class="about-stat-card">
+        <div class="num">12</div>
+        <div class="label">Years-Experience</div>
+        <div class="card-divider"></div>
+        <div class="sub">500+ house in Yerevan</div>
+      </div>
+      
+    </div>
+    
+    <!-- Աջ հատված՝ Գրվածքներ (ըստ 2-րդ նկարի) -->
+    <div class="reveal">
+      <p class="eyebrow">OUR PHILOSOPHY</p>
+      <p class="about-quote">«We don't just sell furniture. We build the pieces your rooms will still be using twenty years from now».</p>
+      <p class="about-desc">has earned trust through consistency: every frame we deliver in Yerevan meets the same joinery standard as our first commission in 2011 — it just reaches your door a lot faster now.</p>
+      
+      <div class="feature-grid">
+        <div class="feature-block">
+          <h4>Selected Materials</h4>
+          <p>Solid oak, walnut, and full-grain leather, chosen piece by piece before a single cut is made.</p>
+        </div>
+        <div class="feature-block">
+          <h4>Fast Delivery</h4>
+          <p>Within Yerevan city limits, delivered in 24–48 hours.</p>
+        </div>
+        <div class="feature-block">
+          <h4>2-Year Warranty</h4>
+          <p>On construction and finish — no fine print to read twice.</p>
+        </div>
+        <div class="feature-block">
+          <h4>Free Consultation</h4>
+          <p>Our designers visit your space before you commit to anything.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer id="contact">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <a href="#top" class="logo" style="margin-bottom:14px; display:inline-flex;">GRAIN<span>atelier</span></a>
+        <p style="max-width:280px;">Solid-wood furniture, made in Yerevan. Come see the workshop, or start in the room planner above.</p>
+        <div class="newsletter">
+          <input type="email" placeholder="Your email">
+          <button type="button">Join</button>
+        </div>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <a href="#/collection/seating">Seating</a>
+        <a href="#/collection/tables">Tables</a>
+        <a href="#/collection/lighting">Lighting</a>
+        <a href="#/collection/bedroom">Bedroom</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="#about">Our Story</a>
+        <a href="#studio">Room Planner</a>
+        <a href="#">Craftsmanship</a>
+        <a href="#">Careers</a>
+      </div>
+      <div>
+        <h4>Visit</h4>
+        <p>14 Komitas Ave, Yerevan</p>
+        <p>Open daily, 10:00–20:00</p>
+        <p>+374 10 555 214</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 GRAIN Atelier. All rights reserved.</span>
+      <div class="social-row">
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">Pinterest</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- preloader ---------------- */
+  document.documentElement.classList.add('is-loading');
+  const preloader = document.getElementById('preloader');
+  const fillEl = document.getElementById('preloaderFill');
+  const pctEl = document.getElementById('preloaderPct');
+  let pct = 0;
+  const loadTimer = setInterval(() => {
+    pct += Math.random() * 18 + 6;
+    if (pct >= 100) {
+      pct = 100;
+      clearInterval(loadTimer);
+      fillEl.style.width = '100%';
+      pctEl.textContent = '100%';
+      setTimeout(() => {
+        preloader.classList.add('done');
+        document.documentElement.classList.remove('is-loading');
+      }, 350);
+      return;
+    }
+    fillEl.style.width = pct + '%';
+    pctEl.textContent = Math.floor(pct) + '%';
+  }, 220);
+
+  /* ---------------- header on scroll ---------------- */
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  /* ---------------- depth-scroll zoom tunnel ---------------- */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion) {
+    const scenes = Array.from(document.querySelectorAll('.scene')).map((scene, index) => ({
+      el: scene,
+      content: scene.querySelector('.scene-content'),
+      rings: scene.querySelector('.depth-rings'),
+      isHero: index === 0 // Ֆիքսում ենք առաջին (Hero) սեկցիան
+    }));
+
+    let ticking = false;
+    function updateScenes(){
+      const vh = window.innerHeight;
+      scenes.forEach(s => {
+        const rect = s.el.getBoundingClientRect();
+        const total = rect.height - vh;
+        let progress = total > 0 ? -rect.top / total : 0;
+        progress = Math.max(0, Math.min(1, progress));
+
+        let scale, opacity, blur;
+
+        if (s.isHero) {
+          // Առաջին էջը սկզբում (progress = 0) 100% տեսանելի է, scroll անելիս մեծանում ու անհետանում է
+          if (progress < 0.5) {
+            scale = 1;
+            opacity = 1;
+            blur = 0;
+          } else {
+            const p = (progress - 0.5) / 0.5;
+            scale = 1 + p * 1.2;
+            opacity = 1 - p;
+            blur = p * 8;
+          }
+        } else {
+          // Հաջորդ բոլոր սեկցիաների համար պահպանվում է ձեր նախնական էֆեկտը
+          if (progress < 0.45) {
+            const p = progress / 0.45;
+            scale = 0.55 + p * 0.45;
+            opacity = p;
+            blur = (1 - p) * 9;
+          } else if (progress < 0.6) {
+            scale = 1; opacity = 1; blur = 0;
+          } else {
+            const p = (progress - 0.6) / 0.4;
+            scale = 1 + p * 1.15;
+            opacity = 1 - p;
+            blur = p * 7;
+          }
+        }
+
+        s.content.style.transform = `scale(${scale.toFixed(3)})`;
+        s.content.style.opacity = opacity.toFixed(3);
+        s.content.style.filter = blur > 0.15 ? `blur(${blur.toFixed(1)}px)` : 'none';
+
+        if (s.rings) {
+          s.rings.style.transform = `scale(${(1 + progress * 0.9).toFixed(3)})`;
+          const ringOpacity = progress < 0.05 || progress > 0.95 ? 0 : 0.35;
+          s.rings.style.opacity = ringOpacity;
+        }
+      });
+      ticking = false;
+    }
+    function onScroll(){
+      if (!ticking) { requestAnimationFrame(updateScenes); ticking = true; }
+    }
+    window.addEventListener('scroll', onScroll, { passive:true });
+    window.addEventListener('resize', updateScenes);
+    updateScenes();
+  }
+
+  /* ---------------- reveal on scroll ---------------- */
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold:.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  /* ---------------- hero tilt ---------------- */
+  const tiltBox = document.getElementById('heroTilt');
+  const heroArt = document.querySelector('.hero-art');
+  if (heroArt && window.matchMedia('(hover:hover)').matches) {
+    heroArt.addEventListener('mousemove', (e) => {
+      const r = heroArt.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - .5;
+      const py = (e.clientY - r.top) / r.height - .5;
+      tiltBox.style.transform = `rotateY(${px*14}deg) rotateX(${-py*14}deg)`;
+    });
+    heroArt.addEventListener('mouseleave', () => { tiltBox.style.transform = 'rotateY(0) rotateX(0)'; });
+  }
+
+  /* ---------------- furniture glyph library ---------------- */
+  const GLYPHS = {
+    armchair: `<svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 40 L18 58 Q18 62 22 62 L26 62 L26 40 M74 40 L74 58 L78 58 Q82 58 82 54 L82 40"/><path d="M18 40 Q16 18 32 16 L68 16 Q84 18 82 40 L82 46 L18 46 Z"/><path d="M24 46 L24 62 M76 46 L76 58"/></svg>`,
+    sofa: `<svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40 L10 55 Q10 60 15 60 L20 60 L20 40 M80 40 L80 55 L85 55 Q90 55 90 50 L90 40"/><path d="M10 40 Q10 22 25 22 L75 22 Q90 22 90 40 L90 45 L10 45 Z"/><path d="M15 45 L15 60 M85 40 L85 55" /><line x1="36" y1="26" x2="36" y2="45"/><line x1="63" y1="26" x2="63" y2="45"/></svg>`,
+    coffeetable: `<svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="26" width="72" height="9" rx="2"/><path d="M22 35 L18 55 M78 35 L82 55 M40 35 L38 55 M60 35 L62 55"/></svg>`,
+    diningtable: `<svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="18" width="84" height="9" rx="2"/><path d="M16 27 L12 58 M84 27 L88 58 M32 27 L30 58 M68 27 L70 58"/></svg>`,
+    floorlamp: `<svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 4 L34 26 L66 26 Z"/><line x1="50" y1="26" x2="50" y2="60"/><ellipse cx="50" cy="63" rx="18" ry="4"/></svg>`,
+    pendant: `<svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="50" y1="2" x2="50" y2="26"/><path d="M32 26 Q50 44 68 26 Z"/></svg>`,
+    shelf: `<svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="6" width="56" height="58" rx="2"/><line x1="22" y1="25" x2="78" y2="25"/><line x1="22" y1="44" x2="78" y2="44"/><line x1="50" y1="6" x2="50" y2="64"/></svg>`,
+    bed: `<svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="12" width="8" height="44" rx="2"/><rect x="18" y="34" width="72" height="22" rx="3"/><rect x="24" y="26" width="18" height="13" rx="3"/><rect x="48" y="26" width="18" height="13" rx="3"/></svg>`,
+    rug: `<svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="84" height="50" rx="4"/><rect x="18" y="20" width="64" height="30" rx="2" stroke-dasharray="4 4"/></svg>`,
+    sidetable: `<svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="24" width="40" height="8" rx="2"/><path d="M36 32 L33 58 M64 32 L67 58 M50 32 L50 58"/></svg>`
+  };
+
+  const TOOL_ITEMS = [
+    { key:'armchair', label:'Armchair' },
+    { key:'sofa', label:'Sofa' },
+    { key:'coffeetable', label:'Coffee Table' },
+    { key:'diningtable', label:'Dining Table' },
+    { key:'floorlamp', label:'Floor Lamp' },
+    { key:'pendant', label:'Pendant' },
+    { key:'shelf', label:'Shelving' },
+    { key:'bed', label:'Bed' },
+    { key:'rug', label:'Rug' },
+    { key:'sidetable', label:'Side Table' }
+  ];
+
+  const toolGrid = document.getElementById('toolGrid');
+  TOOL_ITEMS.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'tool-item';
+    btn.type = 'button';
+    btn.innerHTML = GLYPHS[item.key] + `<span>${item.label}</span>`;
+    btn.addEventListener('click', () => addPlacedItem({ glyph:item.key }));
+    toolGrid.appendChild(btn);
+  });
+
+  /* ---------------- product catalog ---------------- */
+  const CATEGORIES = {
+    seating: { label:'Seating', eyebrow:'SEATING COLLECTION', desc:'Armchairs, sofas, and lounge pieces built on kiln-dried frames — upholstered by hand in our Yerevan workshop.' },
+    tables:  { label:'Tables', eyebrow:'TABLE COLLECTION', desc:'Dining, coffee, and side tables in solid oak and walnut, finished to take everyday use for decades.' },
+    lighting:{ label:'Lighting', eyebrow:'LIGHTING COLLECTION', desc:'Floor lamps and pendants in brass and linen, made to warm a room rather than flood it.' },
+    bedroom: { label:'Bedroom', eyebrow:'BEDROOM COLLECTION', desc:'Bed frames, nightstands, and rugs chosen for the room you spend the most quiet hours in.' },
+    storage: { label:'Storage', eyebrow:'STORAGE COLLECTION', desc:'Shelving and cabinetry with joinery built to carry real weight, not just look good empty.' }
+  };
+
+  const PRODUCTS = [
+    // Seating
+    { key:'armchair', category:'seating', name:'Solstice Armchair', tag:'Walnut & Boucle', price:'318,000 ֏' },
+    { key:'sofa', category:'seating', name:'Nocturne 3-Seat Sofa', tag:'Full-Grain Leather', price:'742,000 ֏' },
+    { key:'armchair', category:'seating', name:'Harbor Lounge Chair', tag:'Oak & Linen', price:'276,000 ֏' },
+    { key:'sofa', category:'seating', name:'Wraith Two-Seat Sofa', tag:'Bouclé', price:'588,000 ֏' },
+
+    // Tables
+    { key:'diningtable', category:'tables', name:'Halcyon Dining Table', tag:'Solid Oak', price:'615,000 ֏' },
+    { key:'coffeetable', category:'tables', name:'Ember Coffee Table', tag:'Walnut & Brass', price:'214,000 ֏' },
+    { key:'sidetable', category:'tables', name:'Marlow Side Table', tag:'Solid Walnut', price:'112,000 ֏' },
+    { key:'diningtable', category:'tables', name:'Ridge Console Table', tag:'Oak & Iron', price:'340,000 ֏' },
+
+    // Lighting
+    { key:'floorlamp', category:'lighting', name:'Meridian Floor Lamp', tag:'Brass & Linen', price:'96,000 ֏' },
+    { key:'pendant', category:'lighting', name:'Lumen Pendant', tag:'Blown Glass & Brass', price:'138,000 ֏' },
+    { key:'floorlamp', category:'lighting', name:'Amber Reading Lamp', tag:'Walnut & Brass', price:'74,000 ֏' },
+
+    // Bedroom
+    { key:'bed', category:'bedroom', name:'Solstice Bed Frame', tag:'Solid Oak', price:'512,000 ֏' },
+    { key:'sidetable', category:'bedroom', name:'Drift Nightstand', tag:'Walnut', price:'98,000 ֏' },
+    { key:'rug', category:'bedroom', name:'Aran Wool Rug', tag:'Hand-Knotted Wool', price:'186,000 ֏' },
+    { key:'bed', category:'bedroom', name:'Haven Bed Frame', tag:'Walnut & Leather', price:'568,000 ֏' },
+
+    // Storage
+    { key:'shelf', category:'storage', name:'Atlas Bookshelf', tag:'Solid Oak', price:'289,000 ֏' },
+    { key:'shelf', category:'storage', name:'Oakwood Cabinet', tag:'Solid Oak & Brass', price:'356,000 ֏' },
+    { key:'shelf', category:'storage', name:'Ledge Shelving Unit', tag:'Walnut', price:'244,000 ֏' }
+  ];
+
+  function slugify(str){
+    return str.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  }
+  PRODUCTS.forEach(p => { p.slug = slugify(p.name); });
+
+  // Reflect real catalog counts on the collection cards
+  document.querySelectorAll('[data-count-for]').forEach(el => {
+    const cat = el.getAttribute('data-count-for');
+    const n = PRODUCTS.filter(p => p.category === cat).length;
+    el.textContent = n + (n === 1 ? ' piece' : ' pieces');
+  });
+
+  function buildProductCard(p){
+    const card = document.createElement('div');
+    card.className = 'feat-card';
+    card.tabIndex = 0;
+    card.setAttribute('role', 'link');
+    card.setAttribute('aria-label', 'View ' + p.name);
+    card.innerHTML = `
+      <div class="feat-art">${GLYPHS[p.key]}</div>
+      <div class="feat-meta">
+        <div>
+          <div class="feat-name">${p.name}</div>
+          <div class="feat-tag">${p.tag}</div>
+        </div>
+        <div class="feat-price">${p.price}</div>
+      </div>
+      <div class="feat-actions">
+        <button class="feat-buy" type="button" data-key="${p.key}">Buy →</button>
+        <button class="feat-add" type="button" data-key="${p.key}">Add to Room</button>
+      </div>
+    `;
+    card.querySelector('.feat-add').addEventListener('click', (e) => {
+      e.stopPropagation();
+      addPlacedItem({ glyph:p.key });
+      if (window.location.hash.startsWith('#/collection/') || window.location.hash.startsWith('#/product/')) {
+        history.replaceState(null, '', '#studio');
+        showHome();
+      }
+      document.getElementById('studio').scrollIntoView({ behavior:'smooth' });
+    });
+    card.querySelector('.feat-buy').addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.location.hash = '#/product/' + p.slug;
+    });
+    card.addEventListener('click', () => { window.location.hash = '#/product/' + p.slug; });
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.location.hash = '#/product/' + p.slug; }
+    });
+    return card;
+  }
+
+  /* ---------------- featured products (homepage strip) ---------------- */
+  const FEATURED_KEYS = ['Solstice Armchair','Nocturne 3-Seat Sofa','Halcyon Dining Table','Ember Coffee Table','Meridian Floor Lamp','Atlas Bookshelf'];
+  const featGrid = document.getElementById('featGrid');
+  FEATURED_KEYS.forEach(name => {
+    const p = PRODUCTS.find(pr => pr.name === name);
+    if (p) featGrid.appendChild(buildProductCard(p));
+  });
+
+  /* ---------------- collection & product pages (hash-based routing) ---------------- */
+  const zoomTunnel = document.querySelector('.zoom-tunnel');
+  const studioSection = document.getElementById('studio');
+  const aboutSection = document.getElementById('about');
+  const categoryPage = document.getElementById('categoryPage');
+  const categoryTitle = document.getElementById('categoryTitle');
+  const categoryEyebrow = document.getElementById('categoryEyebrow');
+  const categoryDesc = document.getElementById('categoryDesc');
+  const categoryGrid = document.getElementById('categoryGrid');
+
+  const productPage = document.getElementById('productPage');
+  const productArt = document.getElementById('productArt');
+  const productTag = document.getElementById('productTag');
+  const productName = document.getElementById('productName');
+  const productPrice = document.getElementById('productPrice');
+  const productDesc = document.getElementById('productDesc');
+  const productBack = document.getElementById('productBack');
+  const productBuyBtn = document.getElementById('productBuyBtn');
+  const productAddBtn = document.getElementById('productAddBtn');
+  const productConfirm = document.getElementById('productConfirm');
+  const productActions = document.getElementById('productActions');
+  let currentProduct = null;
+
+  function showCategory(catKey){
+    const cat = CATEGORIES[catKey];
+    if (!cat) { showHome(); return; }
+
+    zoomTunnel.style.display = 'none';
+    studioSection.style.display = 'none';
+    aboutSection.style.display = 'none';
+    categoryPage.hidden = false;
+    productPage.hidden = true;
+
+    categoryEyebrow.textContent = cat.eyebrow;
+    categoryTitle.textContent = cat.label;
+    categoryDesc.textContent = cat.desc;
+
+    categoryGrid.innerHTML = '';
+    PRODUCTS.filter(p => p.category === catKey).forEach(p => categoryGrid.appendChild(buildProductCard(p)));
+
+    document.title = cat.label + ' — IM+ Furniture Atelier';
+    window.scrollTo(0, 0);
+  }
+
+  function showProduct(slug){
+    const p = PRODUCTS.find(pr => pr.slug === slug);
+    if (!p) { showHome(); return; }
+    currentProduct = p;
+
+    zoomTunnel.style.display = 'none';
+    studioSection.style.display = 'none';
+    aboutSection.style.display = 'none';
+    categoryPage.hidden = true;
+    productPage.hidden = false;
+
+    productArt.innerHTML = GLYPHS[p.key];
+    productTag.textContent = p.tag.toUpperCase();
+    productName.textContent = p.name;
+    productPrice.textContent = p.price;
+    const cat = CATEGORIES[p.category];
+    productDesc.textContent = cat
+      ? `${p.tag} · Part of the ${cat.label} collection. ${cat.desc}`
+      : p.tag;
+    productBack.href = '#/collection/' + p.category;
+
+    productActions.hidden = false;
+    productConfirm.hidden = true;
+    productBuyBtn.disabled = false;
+    productBuyBtn.textContent = 'Buy Now';
+
+    document.title = p.name + ' — IM+ Furniture Atelier';
+    window.scrollTo(0, 0);
+  }
+
+  function showHome(){
+    zoomTunnel.style.display = '';
+    studioSection.style.display = '';
+    aboutSection.style.display = '';
+    categoryPage.hidden = true;
+    productPage.hidden = true;
+    document.title = 'IM+ — Furniture Atelier';
+  }
+
+  productBuyBtn.addEventListener('click', () => {
+    productBuyBtn.disabled = true;
+    productBuyBtn.textContent = 'Reserved ✓';
+    productConfirm.hidden = false;
+  });
+  productAddBtn.addEventListener('click', () => {
+    if (currentProduct) addPlacedItem({ glyph:currentProduct.key });
+    history.replaceState(null, '', '#studio');
+    showHome();
+    document.getElementById('studio').scrollIntoView({ behavior:'smooth' });
+  });
+
+  function route(){
+    const h = window.location.hash;
+    const collectionMatch = h.match(/^#\/collection\/([a-z]+)/);
+    const productMatch = h.match(/^#\/product\/([a-z0-9-]+)/);
+    if (collectionMatch) {
+      showCategory(collectionMatch[1]);
+    } else if (productMatch) {
+      showProduct(productMatch[1]);
+    } else {
+      showHome();
+      if (h && h.length > 1) {
+        const target = document.querySelector(h);
+        if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior:'smooth' }));
+      }
+    }
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  /* ---------------- room planner logic ---------------- */
+  const roomCanvas = document.getElementById('roomCanvas');
+  const roomEmpty = document.getElementById('roomEmpty');
+  const uploadPhoto = document.getElementById('uploadPhoto');
+  const takePhoto = document.getElementById('takePhoto');
+  const uploadItem = document.getElementById('uploadItem');
+  const resetRoomBtn = document.getElementById('resetRoom');
+
+  document.getElementById('emptyUploadBtn').addEventListener('click', () => uploadPhoto.click());
+  document.getElementById('emptyTakeBtn').addEventListener('click', () => takePhoto.click());
+
+  function loadRoomPhoto(file){
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      roomCanvas.style.backgroundImage = `url(${e.target.result})`;
+      roomEmpty.classList.add('hidden');
+    };
+    reader.readAsDataURL(file);
+  }
+  uploadPhoto.addEventListener('change', (e) => loadRoomPhoto(e.target.files[0]));
+  takePhoto.addEventListener('change', (e) => loadRoomPhoto(e.target.files[0]));
+
+  uploadItem.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => addPlacedItem({ imgSrc: ev.target.result });
+    reader.readAsDataURL(file);
+    uploadItem.value = '';
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // --- ABOUT SECTION: 3D TILT EFFECT ---
+    const visualCard = document.querySelector('.about-visual');
+    const statCard = document.querySelector('.about-visual .about-stat-card');
+
+    if (visualCard && statCard) {
+      visualCard.addEventListener('mousemove', (e) => {
+        const rect = visualCard.getBoundingClientRect();
+
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+
+        const rotateX = ((centerY - y) / centerY) * 8;
+        const rotateY = ((x - centerX) / centerX) * 8;
+
+        statCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+      });
+
+      visualCard.addEventListener('mouseleave', () => {
+        statCard.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      });
+    }
+
+  });
+
+  resetRoomBtn.addEventListener('click', () => {
+    roomCanvas.style.backgroundImage = 'none';
+    roomEmpty.classList.remove('hidden');
+    document.querySelectorAll('.placed-item').forEach(el => el.remove());
+  });
+
+  let zTop = 1;
+  let idCounter = 0;
+
+  function addPlacedItem({ glyph, imgSrc }){
+    const el = document.createElement('div');
+    el.className = 'placed-item';
+    el.dataset.id = 'item-' + (idCounter++);
+
+    const rect = roomCanvas.getBoundingClientRect();
+    const startW = 130, startH = 100;
+    const state = {
+      x: Math.max(10, rect.width/2 - startW/2 + (Math.random()*30-15)),
+      y: Math.max(10, rect.height/2 - startH/2 + (Math.random()*30-15)),
+      w: startW, h: startH, rot: 0
+    };
+
+    if (imgSrc) {
+      el.innerHTML = `<img src="${imgSrc}" alt="Uploaded furniture item"><div class="outline"></div>
+        <div class="handle rotate" title="Rotate">↻</div>
+        <div class="handle resize" title="Resize">⤡</div>
+        <div class="handle del" title="Remove">✕</div>`;
+    } else {
+      el.innerHTML = GLYPHS[glyph] + `<div class="outline"></div>
+        <div class="handle rotate" title="Rotate">↻</div>
+        <div class="handle resize" title="Resize">⤡</div>
+        <div class="handle del" title="Remove">✕</div>`;
+    }
+
+    roomCanvas.appendChild(el);
+    applyState();
+
+    function applyState(){
+      el.style.width = state.w + 'px';
+      el.style.height = state.h + 'px';
+      el.style.transform = `translate(${state.x}px, ${state.y}px) rotate(${state.rot}deg)`;
+      el.style.zIndex = zTop;
+    }
+
+    function selectItem(){
+      document.querySelectorAll('.placed-item.selected').forEach(o => { if(o!==el) o.classList.remove('selected'); });
+      el.classList.add('selected');
+      zTop += 1;
+      el.style.zIndex = zTop;
+    }
+
+    el.addEventListener('pointerdown', (e) => {
+      if (e.target.classList.contains('handle')) return;
+      selectItem();
+      const startX = e.clientX, startY = e.clientY;
+      const origX = state.x, origY = state.y;
+      el.setPointerCapture(e.pointerId);
+      function onMove(ev){
+        state.x = origX + (ev.clientX - startX);
+        state.y = origY + (ev.clientY - startY);
+        applyState();
+      }
+      function onUp(){
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerup', onUp);
+      }
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerup', onUp);
+    });
+
+    const resizeHandle = el.querySelector('.handle.resize');
+    resizeHandle.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      selectItem();
+      const startX = e.clientX, startY = e.clientY;
+      const origW = state.w, origH = state.h;
+      resizeHandle.setPointerCapture(e.pointerId);
+      function onMove(ev){
+        state.w = Math.max(40, origW + (ev.clientX - startX));
+        state.h = Math.max(30, origH + (ev.clientY - startY));
+        applyState();
+      }
+      function onUp(){
+        resizeHandle.removeEventListener('pointermove', onMove);
+        resizeHandle.removeEventListener('pointerup', onUp);
+      }
+      resizeHandle.addEventListener('pointermove', onMove);
+      resizeHandle.addEventListener('pointerup', onUp);
+    });
+
+    const rotateHandle = el.querySelector('.handle.rotate');
+    rotateHandle.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      selectItem();
+      rotateHandle.setPointerCapture(e.pointerId);
+      function onMove(ev){
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width/2, cy = r.top + r.height/2;
+        const angle = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180/Math.PI;
+        state.rot = angle + 90;
+        applyState();
+      }
+      function onUp(){
+        rotateHandle.removeEventListener('pointermove', onMove);
+        rotateHandle.removeEventListener('pointerup', onUp);
+      }
+      rotateHandle.addEventListener('pointermove', onMove);
+      rotateHandle.addEventListener('pointerup', onUp);
+    });
+
+    el.querySelector('.handle.del').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      el.remove();
+    });
+
+    el.addEventListener('click', (e) => e.stopPropagation());
+    selectItem();
+  }
+
+  roomCanvas.addEventListener('pointerdown', (e) => {
+    if (e.target === roomCanvas) {
+      document.querySelectorAll('.placed-item.selected').forEach(o => o.classList.remove('selected'));
+    }
+  });
+
+  /* ---------------- mobile menu (simple scroll-close) ---------------- */
+  const menuBtn = document.getElementById('menuBtn');
+  menuBtn.addEventListener('click', () => {
+    const links = document.querySelector('.nav-links');
+    const isOpen = links.style.display === 'flex';
+    links.style.display = isOpen ? 'none' : 'flex';
+    links.style.position = 'fixed';
+    links.style.top = '70px';
+    links.style.left = '0';
+    links.style.right = '0';
+    links.style.background = 'var(--bg)';
+    links.style.flexDirection = 'column';
+    links.style.padding = '24px';
+    links.style.borderBottom = '1px solid var(--line-soft)';
+  });
+
+})();
+</script>
+</body>
+</html>
